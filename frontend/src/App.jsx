@@ -93,7 +93,7 @@ const AdminRoute = ({ children }) => {
   }
 
   if (!user) {
-    return <Navigate to="/admin/login" replace />;
+    return <Navigate to="/login" replace />;
   }
 
   if (user.role !== 'admin') {
@@ -106,7 +106,7 @@ const AdminRoute = ({ children }) => {
         </p>
         <div style={{ display: 'flex', gap: '15px', marginTop: '30px' }}>
           <button onClick={() => window.location.href = '/'} className="btn-gold" style={{ padding: '12px 30px' }}>Return to Storefront</button>
-          <button onClick={() => window.location.href = '/admin/login'} style={{ padding: '12px 30px', backgroundColor: 'transparent', border: '1px solid var(--border-color)', color: '#FFF', cursor: 'pointer', fontFamily: 'var(--font-accent)', textTransform: 'uppercase', fontSize: '11px', letterSpacing: '1px' }}>Admin Sign-In</button>
+          <button onClick={() => window.location.href = '/login'} style={{ padding: '12px 30px', backgroundColor: 'transparent', border: '1px solid var(--border-color)', color: '#FFF', cursor: 'pointer', fontFamily: 'var(--font-accent)', textTransform: 'uppercase', fontSize: '11px', letterSpacing: '1px' }}>Sign-In</button>
         </div>
       </div>
     );
@@ -163,7 +163,7 @@ function AppContent() {
           } />
           
           <Route path="/login" element={<Login />} />
-          <Route path="/admin/login" element={<AdminLogin />} />
+          <Route path="/admin/login" element={<Navigate to="/login" replace />} />
           
           {/* Protected Admin Routes */}
           <Route path="/admin/dashboard" element={

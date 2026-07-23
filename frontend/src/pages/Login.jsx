@@ -24,13 +24,12 @@ export default function Login() {
   useEffect(() => {
     if (user) {
       if (user.role === 'admin') {
-        logout();
-        setErrorMsg('Admins must sign in via the dedicated Admin Console.');
+        navigate('/admin/dashboard');
       } else {
-        navigate(redirect);
+        navigate('/dashboard');
       }
     }
-  }, [user, navigate, redirect]);
+  }, [user, navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -41,13 +40,12 @@ export default function Login() {
       const res = await login(email, password);
       if (res.success) {
         if (res.user && res.user.role === 'admin') {
-          logout();
-          setErrorMsg('Admins are restricted from signing in via the Customer Login page.');
+          navigate('/admin/dashboard');
         } else {
-          navigate(redirect);
+          navigate('/dashboard');
         }
       } else {
-        setErrorMsg(res.message || 'Login details invalid. Check parameters');
+        setErrorMsg(res.message || 'Invalid email/mobile or password');
       }
     } else {
       if (password !== confirmPassword) {
