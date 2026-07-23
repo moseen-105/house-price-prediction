@@ -24,9 +24,9 @@ export default function Login() {
   useEffect(() => {
     if (user) {
       if (user.role === 'admin') {
-        navigate('/admin/dashboard');
+        navigate('/admin');
       } else {
-        navigate('/dashboard');
+        navigate('/');
       }
     }
   }, [user, navigate]);
@@ -40,9 +40,9 @@ export default function Login() {
       const res = await login(email, password);
       if (res.success) {
         if (res.user && res.user.role === 'admin') {
-          navigate('/admin/dashboard');
+          navigate('/admin');
         } else {
-          navigate('/dashboard');
+          navigate('/');
         }
       } else {
         setErrorMsg(res.message || 'Invalid email/mobile or password');

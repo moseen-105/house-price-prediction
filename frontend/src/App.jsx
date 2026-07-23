@@ -166,6 +166,11 @@ function AppContent() {
           <Route path="/admin/login" element={<Navigate to="/login" replace />} />
           
           {/* Protected Admin Routes */}
+          <Route path="/admin" element={
+            <AdminRoute>
+              <Admin />
+            </AdminRoute>
+          } />
           <Route path="/admin/dashboard" element={
             <AdminRoute>
               <Admin />
