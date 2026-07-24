@@ -558,60 +558,137 @@ export default function ProductDetail() {
 
             {/* Size select */}
             <div>
-              <span style={{ fontSize: '11px', fontFamily: 'var(--font-accent)', textTransform: 'uppercase', letterSpacing: '1px', color: 'var(--text-secondary)', display: 'block', marginBottom: '10px' }}>
-                Size: {selectedSize}
-              </span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+                <span style={{ fontSize: '11px', fontFamily: 'var(--font-accent)', textTransform: 'uppercase', letterSpacing: '1px', color: 'var(--text-secondary)' }}>
+                  Size Coordinate: <strong style={{ color: 'var(--text-primary)' }}>{selectedSize || 'Select Size'}</strong>
+                </span>
+                {selectedSize && (() => {
+                  const stockCount = (product.sizes_stock && typeof product.sizes_stock === 'object' && selectedSize in product.sizes_stock)
+                    ? Number(product.sizes_stock[selectedSize])
+                    : (Number(product.stock) || 10);
+                  return (
+                    <span style={{ fontSize: '11px', fontWeight: 600, color: stockCount === 0 ? '#ff3d00' : (stockCount <= 5 ? 'var(--gold-primary)' : '#00b853') }}>
+                      {stockCount === 0 ? 'Out of Stock' : `${stockCount} Available`}
+                    </span>
+                  );
+                })()}
+              </div>
+
+              {/* Size Buttons Grid */}
               <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                 {product.sizes && product.sizes.map(sz => {
-                  const sizeStock = product.sizes_stock ? (product.sizes_stock[sz] ?? 0) : 10;
+                  const sizeStock = (product.sizes_stock && typeof product.sizes_stock === 'object' && sz in product.sizes_stock)
+                    ? Number(product.sizes_stock[sz])
+                    : (Number(product.stock) || 10);
                   const isOutOfStock = sizeStock === 0;
-                  
+                  const isSelected = selectedSize === sz;
+
                   return (
                     <button
                       key={sz}
                       disabled={isOutOfStock}
                       onClick={() => setSelectedSize(sz)}
                       style={{
-                        width: '40px',
-                        height: '40px',
-                        backgroundColor: selectedSize === sz ? 'var(--gold-primary)' : 'transparent',
-                        color: isOutOfStock ? 'var(--text-muted)' : (selectedSize === sz ? 'var(--black)' : 'var(--text-primary)'),
-                        border: isOutOfStock ? '1px dashed var(--border-color)' : (selectedSize === sz ? '1px solid var(--gold-primary)' : '1px solid var(--border-color)'),
-                        fontSize: '11px',
-                        fontWeight: 650,
+                        minWidth: '45px',
+                        height: '45px',
+                        padding: '0 10px',
+                        backgroundColor: isSelected ? 'var(--gold-primary)' : 'var(--bg-secondary)',
+                        color: isOutOfStock ? 'var(--text-muted)' : (isSelected ? 'var(--black)' : 'var(--text-primary)'),
+                        border: isOutOfStock 
+                          ? '1px dashed rgba(255, 61, 0, 0.4)' 
+                          : (isSelected ? '1.5px solid var(--gold-primary)' : '1px solid var(--border-color)'),
+                        borderRadius: '6px',
+                        fontSize: '12px',
+                        fontWeight: 700,
                         cursor: isOutOfStock ? 'not-allowed' : 'pointer',
                         textDecoration: isOutOfStock ? 'line-through' : 'none',
-                        opacity: isOutOfStock ? 0.35 : 1,
-                        transition: 'var(--transition-smooth)'
+                        opacity: isOutOfStock ? 0.4 : 1,
+                        transition: 'all 0.2s ease',
+                        display: 'inline-flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        lineHeight: 1.2
                       }}
-                      title={isOutOfStock ? `${sz} is Out of Stock` : `${sizeStock} items available`}
+                      title={isOutOfStock ? `${sz} is Out of Stock` : `${sizeStock} items available in stock`}
                     >
-                      {sz}
+                      <span>{sz}</span>
+                      <span style={{ fontSize: '9px', fontWeight: 500, opacity: 0.85 }}>
+                        {isOutOfStock ? 'Out' : `${sizeStock} left`}
+                      </span>
                     </button>
                   );
                 })}
               </div>
-              {selectedSize && (
-                <span style={{
-                  fontSize: '11px',
-                  color: (product.sizes_stock?.[selectedSize] === 0) 
-                    ? 'var(--alert-danger)' 
-                    : ((product.sizes_stock?.[selectedSize] ?? 10) <= 5) 
-                      ? 'var(--gold-primary)' 
-                      : 'var(--alert-success)',
-                  fontFamily: 'var(--font-accent)',
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.5px',
-                  marginTop: '10px',
-                  display: 'block'
-                }}>
-                  {(product.sizes_stock?.[selectedSize] === 0)
-                    ? '⚠️ Out of Stock - Restocking Soon'
-                    : ((product.sizes_stock?.[selectedSize] ?? 10) <= 5)
-                      ? `⚠️ Only ${product.sizes_stock[selectedSize]} items remaining!`
-                      : `✓ In Stock (${product.sizes_stock[selectedSize]} items available)`}
-                </span>
-              )}
+
+              {/* Detailed Selected Size Stock Alert Badge */}
+              {selectedSize && (() => {
+                const stockCount = (product.sizes_stock && typeof product.sizes_stock === 'object' && selectedSize in product.sizes_stock)
+                  ? Number(product.sizes_stock[selectedSize])
+                  : (Number(product.stock) || 10);
+
+                if (stockCount === 0) {
+                  return (
+                    <div style={{
+                      marginTop: '12px',
+                      padding: '10px 14px',
+                      backgroundColor: 'rgba(255, 61, 0, 0.1)',
+                      border: '1px solid #ff3d00',
+                      borderRadius: '6px',
+                      color: '#ff3d00',
+                      fontSize: '12px',
+                      fontWeight: 600,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px'
+                    }}>
+                      <span>⚠️</span>
+                      <span><strong>Size {selectedSize}</strong> is currently <strong>Out of Stock</strong>. Restocking soon!</span>
+                    </div>
+                  );
+                }
+
+                if (stockCount <= 5) {
+                  return (
+                    <div style={{
+                      marginTop: '12px',
+                      padding: '10px 14px',
+                      backgroundColor: 'rgba(212, 175, 55, 0.1)',
+                      border: '1px solid var(--gold-primary)',
+                      borderRadius: '6px',
+                      color: 'var(--gold-primary)',
+                      fontSize: '12px',
+                      fontWeight: 600,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '8px'
+                    }}>
+                      <span>⚡</span>
+                      <span>Hurry! Only <strong>{stockCount} items</strong> left in <strong>Size {selectedSize}</strong>!</span>
+                    </div>
+                  );
+                }
+
+                return (
+                  <div style={{
+                    marginTop: '12px',
+                    padding: '10px 14px',
+                    backgroundColor: 'rgba(0, 184, 83, 0.1)',
+                    border: '1px solid #00b853',
+                    borderRadius: '6px',
+                    color: '#00b853',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px'
+                  }}>
+                    <span>✓</span>
+                    <span><strong>In Stock:</strong> {stockCount} items available in <strong>Size {selectedSize}</strong></span>
+                  </div>
+                );
+              })()}
+
             </div>
 
             {/* Quantity selection counter */}
