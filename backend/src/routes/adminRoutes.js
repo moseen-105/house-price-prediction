@@ -8,6 +8,7 @@ const {
   getAllCustomers,
   createProduct,
   updateProduct,
+  updateProductStock,
   deleteProduct,
   createCoupon,
   getAdminAlerts,
@@ -26,6 +27,7 @@ router.put('/orders/:id/status', updateOrderStatus);
 router.get('/customers', getAllCustomers);
 router.post('/products', createProduct);
 router.put('/products/:id', updateProduct);
+router.put('/products/:id/stock', updateProductStock);
 router.delete('/products/:id', deleteProduct);
 router.post('/coupon', createCoupon);
 router.get('/coupons', getAllCoupons);

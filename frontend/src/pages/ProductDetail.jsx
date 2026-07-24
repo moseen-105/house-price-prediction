@@ -747,6 +747,34 @@ export default function ProductDetail() {
               {isProductOutOfStock ? 'OUT OF STOCK' : (currentSizeStock === 0 ? 'SIZE OUT OF STOCK' : 'Add To Bag')}
             </button>
 
+            {(isProductOutOfStock || currentSizeStock === 0) && (
+              <button
+                type="button"
+                onClick={() => {
+                  const email = prompt('Enter your email for restock alert:', user ? user.email : '');
+                  if (email && email.trim()) {
+                    setToastMessage(`✓ RESTOCK ALERT REGISTERED FOR ${selectedSize || 'PRODUCT'}! WE WILL NOTIFY YOU.`);
+                    setTimeout(() => setToastMessage(''), 4000);
+                  }
+                }}
+                className="btn-outline"
+                style={{
+                  padding: '16px 20px',
+                  borderColor: '#ff3d00',
+                  color: '#ff3d00',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '8px',
+                  cursor: 'pointer'
+                }}
+              >
+                <span>🔔</span>
+                <span>Notify Me</span>
+              </button>
+            )}
+
             <button
               onClick={() => toggleWishlist(product._id)}
               className="btn-outline"

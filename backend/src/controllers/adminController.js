@@ -309,6 +309,49 @@ const deleteProduct = async (req, res) => {
   }
 };
 
+const updateProductStock = async (req, res) => {
+  try {
+    const { stock, sizes_stock } = req.body;
+    
+    if (stock === undefined && !sizes_stock) {
+      return res.status(400).json({ success: false, message: 'Stock value or sizes_stock object is required' });
+    }
+
+    const updates = {};
+    if (stock !== undefined) updates.stock = Math.max(0, parseInt(stock, 10));
+    if (sizes_stock) {
+      updates.sizes_stock = sizes_stock;
+      const sum = Object.values(sizes_stock).reduce((acc, val) => acc + (parseInt(val, 10) || 0), 0);
+      updates.stock = sum;
+    }
+
+    const { data: updatedProduct, error } = await supabase
+      .from('products')
+      .update(updates)
+      .eq('id', req.params.id)
+      .select()
+      .single();
+
+    if (error || !updatedProduct) {
+      return res.status(404).json({ success: false, message: error?.message || 'Product not found' });
+    }
+
+    res.json({
+      success: true,
+      message: `Stock updated successfully for ${updatedProduct.name}`,
+      data: {
+        _id: updatedProduct.id,
+        id: updatedProduct.id,
+        name: updatedProduct.name,
+        stock: updatedProduct.stock,
+        sizes_stock: updatedProduct.sizes_stock
+      }
+    });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
 // Coupon Management
 const createCoupon = async (req, res) => {
   try {
@@ -409,6 +452,7 @@ module.exports = {
   getAllCustomers,
   createProduct,
   updateProduct,
+  updateProductStock,
   deleteProduct,
   createCoupon,
   getAdminAlerts,
