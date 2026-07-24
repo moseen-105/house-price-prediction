@@ -310,15 +310,20 @@ const getMyOrders = async (req, res) => {
 
 const getOrderById = async (req, res) => {
   try {
-    const { data: order, error } = await supabase
+    let query = supabase
       .from('orders')
       .select('*')
-      .eq('id', req.params.id)
-      .eq('user_id', req.user._id)
-      .single();
+      .eq('id', req.params.id);
+
+    // Regular customers are strictly restricted to viewing their own orders
+    if (req.user.role !== 'admin') {
+      query = query.eq('user_id', req.user._id);
+    }
+
+    const { data: order, error } = await query.single();
 
     if (error || !order) {
-      return res.status(404).json({ success: false, message: 'Order details not found' });
+      return res.status(404).json({ success: false, message: 'Order details not found or access denied' });
     }
 
     res.json({
