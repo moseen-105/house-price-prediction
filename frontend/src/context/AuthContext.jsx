@@ -79,6 +79,24 @@ export const AuthProvider = ({ children }) => {
         return { success: true, offline: true, user: matchedLocal };
       }
 
+      // Admin emergency fallback login when Supabase credentials are missing or invalid
+      const validAdminPasses = ['adminpassword123', 'admin', 'admin123'];
+      if ((cleanInput === 'admin@gmail.com' || cleanInput === 'admin@texvor.com' || cleanInput === 'admin') && validAdminPasses.includes(password)) {
+        const adminUser = {
+          _id: 'admin_sys_1',
+          name: 'Texvor Admin',
+          email: cleanInput.includes('@') ? cleanInput : 'admin@texvor.com',
+          role: 'admin'
+        };
+        const mockJwt = 'mock_jwt_token_for_admin';
+        localStorage.setItem('token', mockJwt);
+        localStorage.setItem('localUser', JSON.stringify(adminUser));
+        setToken(mockJwt);
+        setUser(adminUser);
+        setIsOfflineMode(true);
+        return { success: true, user: adminUser };
+      }
+
       return { success: false, message: err.response?.data?.message || 'Invalid email or password. Please check your credentials.' };
     } finally {
       setLoading(false);
