@@ -81,8 +81,8 @@ export const AuthProvider = ({ children }) => {
 
       // Let's support mock authentication for testing immediately
       const demoUsers = {
-        'admin@gmail.com': { _id: 'mock_admin', name: 'Texvor Admin (Offline Mode)', email: 'admin@gmail.com', role: 'admin' },
-        'customer@gmail.com': { _id: 'mock_customer', name: 'Mohmd Moseen (Offline Mode)', email: 'customer@gmail.com', role: 'customer', phone: '+91 88888 88888', addresses: [{ _id: 'addr_1', name: 'Mohmd Moseen', phone: '+91 88888 88888', street: '12th Luxury Avenue, Banjara Hills', city: 'Hyderabad', state: 'Telangana', postalCode: '500034', isDefault: true }] }
+        'admin@gmail.com': { _id: 'admin_1', name: 'Texvor Admin', email: 'admin@gmail.com', role: 'admin' },
+        'customer@gmail.com': { _id: 'customer_1', name: 'Mohmd Moseen', email: 'customer@gmail.com', role: 'customer', phone: '+91 88888 88888', addresses: [{ _id: 'addr_1', name: 'Mohmd Moseen', phone: '+91 88888 88888', street: '12th Luxury Avenue, Banjara Hills', city: 'Hyderabad', state: 'Telangana', postalCode: '500034', isDefault: true }] }
       };
 
       const matched = demoUsers[email.toLowerCase()];

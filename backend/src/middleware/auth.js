@@ -12,7 +12,7 @@ const protect = async (req, res, next) => {
         const role = token === 'mock_jwt_registered' ? 'customer' : token.split('_').pop();
         req.user = {
           _id: role === 'admin' ? 'mock_admin' : 'mock_customer',
-          name: role === 'admin' ? 'Texvor Admin (Offline Mode)' : 'Mohmd Moseen (Offline Mode)',
+          name: role === 'admin' ? 'Texvor Admin' : 'Mohmd Moseen',
           email: role === 'admin' ? 'admin@gmail.com' : 'customer@gmail.com',
           role: role,
           addresses: []
@@ -34,7 +34,7 @@ const protect = async (req, res, next) => {
         if (decoded.id === 'mock_admin' || decoded.id === 'mock_customer') {
           req.user = {
             _id: decoded.id,
-            name: decoded.id === 'mock_admin' ? 'Texvor Admin (Offline Mode)' : 'Mohmd Moseen (Offline Mode)',
+            name: decoded.id === 'mock_admin' ? 'Texvor Admin' : 'Mohmd Moseen',
             email: decoded.id === 'mock_admin' ? 'admin@gmail.com' : 'customer@gmail.com',
             role: decoded.id === 'mock_admin' ? 'admin' : 'customer',
             addresses: []
