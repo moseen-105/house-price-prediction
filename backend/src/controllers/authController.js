@@ -148,37 +148,7 @@ const loginUser = async (req, res) => {
       });
     }
 
-    // Fallback sandbox matching for quick testing & default accounts
-    const validAdminPasses = ['adminpassword123', 'admin', 'admin123'];
-    const validCustomerPasses = ['customerpassword123', 'customer', 'customer123'];
-
-    if (input === 'admin@gmail.com' || input === '9999999999' || input === '+919999999999') {
-      if (validAdminPasses.includes(password)) {
-        return res.json({
-          success: true,
-          _id: user ? user.id : 'mock_admin',
-          name: user ? user.name : 'Texvor Admin Account',
-          email: 'admin@gmail.com',
-          role: 'admin',
-          token: generateToken(user ? user.id : 'mock_admin')
-        });
-      }
-    }
-
-    if (input === 'customer@gmail.com' || input === '8888888888' || input === '+918888888888') {
-      if (validCustomerPasses.includes(password)) {
-        return res.json({
-          success: true,
-          _id: user ? user.id : 'mock_customer',
-          name: user ? user.name : 'Mohmd Moseen',
-          email: 'customer@gmail.com',
-          role: 'customer',
-          token: generateToken(user ? user.id : 'mock_customer')
-        });
-      }
-    }
-
-    res.status(401).json({ success: false, message: 'Invalid email or password. Please check your login details.' });
+    return res.status(401).json({ success: false, message: 'Invalid email or password. Please check your login details.' });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
   }

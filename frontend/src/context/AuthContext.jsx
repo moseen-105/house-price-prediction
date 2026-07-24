@@ -79,23 +79,7 @@ export const AuthProvider = ({ children }) => {
         return { success: true, offline: true, user: matchedLocal };
       }
 
-      // Let's support mock authentication for testing immediately
-      const demoUsers = {
-        'admin@gmail.com': { _id: 'admin_1', name: 'Texvor Admin', email: 'admin@gmail.com', role: 'admin' },
-        'customer@gmail.com': { _id: 'customer_1', name: 'Mohmd Moseen', email: 'customer@gmail.com', role: 'customer', phone: '+91 88888 88888', addresses: [{ _id: 'addr_1', name: 'Mohmd Moseen', phone: '+91 88888 88888', street: '12th Luxury Avenue, Banjara Hills', city: 'Hyderabad', state: 'Telangana', postalCode: '500034', isDefault: true }] }
-      };
-
-      const matched = demoUsers[email.toLowerCase()];
-      if (matched && password.length >= 6) { // basic length check for pass
-        const mockJwt = 'mock_jwt_token_for_' + matched.role;
-        localStorage.setItem('token', mockJwt);
-        localStorage.setItem('localUser', JSON.stringify(matched));
-        setToken(mockJwt);
-        setUser(matched);
-        setIsOfflineMode(true);
-        return { success: true, offline: true, user: matched };
-      }
-      return { success: false, message: err.response?.data?.message || 'Invalid offline or server credentials' };
+      return { success: false, message: err.response?.data?.message || 'Invalid email or password. Please check your credentials.' };
     } finally {
       setLoading(false);
     }
@@ -117,7 +101,7 @@ export const AuthProvider = ({ children }) => {
     } catch (err) {
       console.warn('[Auth Register] Server error, register user in local state');
       const newUser = { 
-        _id: 'mock_usr_' + Date.now(), 
+        _id: 'usr_' + Date.now(), 
         name, 
         email: email.toLowerCase().trim(), 
         role: 'customer', 
@@ -146,12 +130,12 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = () => {
-    if (user && user.role === 'customer') {
-      localStorage.setItem('rememberedCustomerEmail', user.email);
-      localStorage.setItem('rememberedCustomerName', user.name);
-    }
+    // Completely purge all previous user session and cached data
     localStorage.removeItem('token');
     localStorage.removeItem('localUser');
+    localStorage.removeItem('rememberedCustomerEmail');
+    localStorage.removeItem('rememberedCustomerName');
+    localStorage.removeItem('offlineOrders');
     setToken(null);
     setUser(null);
     setIsOfflineMode(false);

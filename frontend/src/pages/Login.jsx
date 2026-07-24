@@ -12,12 +12,11 @@ export default function Login() {
 
   // Form states
   const [name, setName] = useState('');
-  const [email, setEmail] = useState(localStorage.getItem('rememberedCustomerEmail') || '');
+  const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   
-  const [rememberedName, setRememberedName] = useState(localStorage.getItem('rememberedCustomerName') || '');
   const [errorMsg, setErrorMsg] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -123,60 +122,7 @@ export default function Login() {
             
             <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
               
-              {rememberedName && activeTab === 'login' && (
-                <div style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '12px',
-                  backgroundColor: '#f8fafc',
-                  border: '1px solid #e2e8f0',
-                  padding: '12px 16px',
-                  marginBottom: '20px',
-                  borderRadius: '2px'
-                }}>
-                  <div style={{
-                    width: '32px',
-                    height: '32px',
-                    borderRadius: '50%',
-                    backgroundColor: '#2874f0',
-                    color: '#fff',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontWeight: 700,
-                    fontSize: '13px'
-                  }}>
-                    {rememberedName.charAt(0).toUpperCase()}
-                  </div>
-                  <div style={{ textAlign: 'left' }}>
-                    <span style={{ fontSize: '9px', color: '#64748b', display: 'block', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Welcome Back</span>
-                    <strong style={{ fontSize: '13px', color: '#0f172a' }}>{rememberedName}</strong>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      localStorage.removeItem('rememberedCustomerEmail');
-                      localStorage.removeItem('rememberedCustomerName');
-                      setRememberedName('');
-                      setEmail('');
-                    }}
-                    style={{
-                      marginLeft: 'auto',
-                      background: 'none',
-                      border: 'none',
-                      color: '#ef4444',
-                      cursor: 'pointer',
-                      fontSize: '10px',
-                      fontFamily: 'var(--font-accent)',
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.5px'
-                    }}
-                    title="Use another account"
-                  >
-                    Switch
-                  </button>
-                </div>
-              )}
+
 
               {activeTab === 'register' && (
                 <>

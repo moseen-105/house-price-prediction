@@ -7,22 +7,9 @@ const protect = async (req, res, next) => {
     try {
       token = req.headers.authorization.split(' ')[1];
       
-      // Sandbox bypass check for mock tokens
-      if (token.startsWith('mock_jwt_token_for_') || token === 'mock_jwt_registered') {
-        const role = token === 'mock_jwt_registered' ? 'customer' : token.split('_').pop();
-        req.user = {
-          _id: role === 'admin' ? 'mock_admin' : 'mock_customer',
-          name: role === 'admin' ? 'Texvor Admin' : 'Mohmd Moseen',
-          email: role === 'admin' ? 'admin@gmail.com' : 'customer@gmail.com',
-          role: role,
-          addresses: []
-        };
-        return next();
-      }
-
       const decoded = jwt.verify(token, process.env.JWT_SECRET || 'TEXVOR_MENSZONE_SECRET_KEY_2026_GOLD');
       
-      // Query Supabase table users
+      // Query Supabase table users by authenticated user ID
       const { data: user, error } = await supabase
         .from('users')
         .select('id, name, email, role, phone, addresses')
@@ -30,29 +17,30 @@ const protect = async (req, res, next) => {
         .single();
 
       if (error || !user) {
-        // Fallback for mock users
-        if (decoded.id === 'mock_admin' || decoded.id === 'mock_customer') {
+        // Handle in-memory registered user or token payload if DB offline
+        if (decoded.email) {
           req.user = {
             _id: decoded.id,
-            name: decoded.id === 'mock_admin' ? 'Texvor Admin' : 'Mohmd Moseen',
-            email: decoded.id === 'mock_admin' ? 'admin@gmail.com' : 'customer@gmail.com',
-            role: decoded.id === 'mock_admin' ? 'admin' : 'customer',
-            addresses: []
+            id: decoded.id,
+            name: decoded.name || decoded.email.split('@')[0],
+            email: decoded.email,
+            role: decoded.role || 'customer',
+            phone: decoded.phone || '',
+            addresses: decoded.addresses || []
           };
           return next();
         }
         return res.status(401).json({ success: false, message: 'User not found in system database' });
       }
 
-      // Map UUID id to mongoose-like _id for frontend compatibility
       req.user = {
         _id: user.id,
         id: user.id,
-        name: user.name,
+        name: user.name || user.email.split('@')[0],
         email: user.email,
         role: user.role,
-        phone: user.phone,
-        addresses: user.addresses
+        phone: user.phone || '',
+        addresses: user.addresses || []
       };
 
       next();

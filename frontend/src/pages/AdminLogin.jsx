@@ -145,7 +145,7 @@ export default function AdminLogin() {
             <button
               type="button"
               onClick={() => {
-                setEmail('admin@gmail.com');
+                setEmail('admin@texvor.com');
                 setPassword('adminpassword123');
               }}
               className="btn-outline"

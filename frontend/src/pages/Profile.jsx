@@ -47,33 +47,11 @@ export default function Profile() {
         console.warn('[Profile Orders] Backend offline, loading sandbox offline orders');
         
         // Grab from local storage
-        const savedOfflineOrders = localStorage.getItem('offlineOrders');
+        const savedOfflineOrders = localStorage.getItem(`offlineOrders_${user?._id || user?.id}`);
         if (savedOfflineOrders) {
           setOrders(JSON.parse(savedOfflineOrders));
         } else {
-          // Put clean demo orders as seeds inside local storage if none exists
-          const demoOrdersSeed = [
-            {
-              _id: 'seed_ord_1',
-              invoiceNumber: 'TXV-982741-K9',
-              createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000), // 3 days ago
-              items: [
-                { name: 'Luxury Mandarin Collar Shirt', quantity: 1, price: 1999, size: 'M', color: 'White', image: 'https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=600&auto=format&fit=crop&q=80' },
-                { name: 'Minimalist Matte Gold Steel Watch', quantity: 1, price: 3499, size: 'M', color: 'Gold', image: 'https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?w=600&auto=format&fit=crop&q=80' }
-              ],
-              shippingAddress: { name: 'Mohmd Moseen', phone: '+918888888888', street: '12th Luxury Avenue, Banjara Hills', city: 'Hyderabad', state: 'Telangana', postalCode: '500034' },
-              paymentMethod: 'ONLINE',
-              paymentStatus: 'paid',
-              status: 'shipped',
-              pricingDetails: { subtotal: 5498, tax: 989, shippingCost: 0, discount: 0, total: 6487 },
-              trackingHistory: [
-                { status: 'ordered', description: 'Order created and payment completed successfully', timestamp: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000) },
-                { status: 'shipped', description: 'Package handed over to BlueDart Courier. Tracking: 9812401', timestamp: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000) }
-              ]
-            }
-          ];
-          localStorage.setItem('offlineOrders', JSON.stringify(demoOrdersSeed));
-          setOrders(demoOrdersSeed);
+          setOrders([]);
         }
       } finally {
         setLoadingOrders(false);
