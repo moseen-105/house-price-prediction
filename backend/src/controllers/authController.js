@@ -5,8 +5,8 @@ const jwt = require('jsonwebtoken');
 const registeredUsersList = [];
 
 // Helper to generate JWT tokens
-const generateToken = (id) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET || 'TEXVOR_MENSZONE_SECRET_KEY_2026_GOLD', {
+const generateToken = (id, payload = {}) => {
+  return jwt.sign({ id, ...payload }, process.env.JWT_SECRET || 'TEXVOR_MENSZONE_SECRET_KEY_2026_GOLD', {
     expiresIn: '30d'
   });
 };
@@ -63,7 +63,7 @@ const registerUser = async (req, res) => {
           id: 'mock_customer_' + Date.now(),
           name,
           email: email.toLowerCase().trim(),
-          password, // Plain text or hashed password for fallback verification
+          password,
           role: 'customer',
           phone,
           addresses: []
@@ -76,7 +76,7 @@ const registerUser = async (req, res) => {
           name: mockUser.name,
           email: mockUser.email,
           role: mockUser.role,
-          token: generateToken(mockUser.id)
+          token: generateToken(mockUser.id, { email: mockUser.email, name: mockUser.name, role: mockUser.role })
         });
       }
       return res.status(400).json({ success: false, message: insertError?.message || 'Invalid user registration input' });
@@ -88,7 +88,7 @@ const registerUser = async (req, res) => {
       name: newUser.name,
       email: newUser.email,
       role: newUser.role,
-      token: generateToken(newUser.id)
+      token: generateToken(newUser.id, { email: newUser.email, name: newUser.name, role: newUser.role })
     });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -114,13 +114,12 @@ const loginUser = async (req, res) => {
     }
 
     const { data: user, error } = await query.maybeSingle();
-    console.log('[DEBUG Login] Input:', input, '| Found User:', user, '| Error:', error);
 
     if (error && !supabase.supabaseUrl.includes('placeholder')) {
       return res.status(500).json({ success: false, message: error.message });
     }
 
-    // 2. Check password
+    // Check password
     if (user && (await bcrypt.compare(password, user.password))) {
       return res.json({
         success: true,
@@ -128,7 +127,7 @@ const loginUser = async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
-        token: generateToken(user.id)
+        token: generateToken(user.id, { email: user.email, name: user.name, role: user.role })
       });
     }
 
@@ -144,7 +143,7 @@ const loginUser = async (req, res) => {
         name: matchedRegistered.name,
         email: matchedRegistered.email,
         role: matchedRegistered.role,
-        token: generateToken(matchedRegistered.id)
+        token: generateToken(matchedRegistered.id, { email: matchedRegistered.email, name: matchedRegistered.name, role: matchedRegistered.role })
       });
     }
 
