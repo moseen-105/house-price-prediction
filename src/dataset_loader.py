@@ -2,16 +2,26 @@ import os
 import pandas as pd
 import numpy as np
 
-def generate_or_load_dataset(filepath="data/output.csv"):
+CITY_PINCODE_MAP = {
+    'Mumbai': 400001,
+    'Bengaluru': 560001,
+    'Delhi NCR': 110001,
+    'Pune': 411001,
+    'Hyderabad': 500001,
+    'Chennai': 600001,
+    'Kolkata': 700001
+}
+
+def generate_or_load_dataset(filepath="data/output.csv", force_regenerate=False):
     """
     Ensures data/output.csv exists with a realistic Kaggle-style House Price dataset.
     Dataset size: >1400 rows.
     Target variable: 'price'
-    Features: numerical & categorical
+    Features: numerical & categorical (integers for bedrooms, bathrooms, floors, and authentic Indian pincodes).
     """
     os.makedirs(os.path.dirname(filepath), exist_ok=True)
     
-    if os.path.exists(filepath):
+    if os.path.exists(filepath) and not force_regenerate:
         print(f"Dataset already exists at '{filepath}'. Loading...")
         df = pd.read_csv(filepath)
     else:
@@ -34,15 +44,18 @@ def generate_or_load_dataset(filepath="data/output.csv"):
         grade_choice = np.random.choice(grades, size=n_samples, p=grade_p)
         waterfront_choice = np.random.choice(waterfronts, size=n_samples, p=waterfront_p)
         
+        # Whole integer attributes (no half decimals like .5)
         bedrooms = np.random.choice([1, 2, 3, 4, 5, 6], size=n_samples, p=[0.03, 0.17, 0.45, 0.25, 0.08, 0.02])
-        bathrooms = np.round(np.clip(bedrooms * 0.75 + np.random.normal(0, 0.3, n_samples), 1.0, 5.0) * 2) / 2
+        bathrooms = np.clip(np.round(bedrooms * 0.75 + np.random.normal(0, 0.3, n_samples)), 1, 6).astype(int)
         parking = np.random.choice([0, 1, 2, 3, 4], size=n_samples, p=[0.10, 0.30, 0.45, 0.10, 0.05])
         
         sqft_living = np.round(bedrooms * 550 + bathrooms * 300 + np.random.exponential(scale=600, size=n_samples) + 400).astype(int)
         sqft_lot = np.round(sqft_living * np.random.uniform(2.5, 8.0, n_samples) + np.random.exponential(scale=2000, size=n_samples)).astype(int)
-        floors = np.random.choice([1.0, 1.5, 2.0, 2.5, 3.0], size=n_samples, p=[0.45, 0.10, 0.38, 0.02, 0.05])
+        floors = np.random.choice([1, 2, 3, 4, 5], size=n_samples, p=[0.48, 0.35, 0.12, 0.03, 0.02]).astype(int)
         yr_built = np.random.randint(1950, 2024, size=n_samples)
-        zipcode = np.random.choice([400001, 560001, 110001, 411001, 500001, 600001, 700001], size=n_samples)
+        
+        # Indian Postal PIN Code dynamically mapped to city
+        pincode = np.array([CITY_PINCODE_MAP[c] for c in city_choice], dtype=int)
         
         city_multiplier = {'Mumbai': 2.20, 'Bengaluru': 1.70, 'Delhi NCR': 1.60, 'Pune': 1.25, 'Hyderabad': 1.35, 'Chennai': 1.20, 'Kolkata': 0.95}
         grade_multiplier = {'Standard': 0.85, 'Medium': 1.0, 'High': 1.30, 'Luxury': 1.75}
@@ -55,7 +68,7 @@ def generate_or_load_dataset(filepath="data/output.csv"):
             bathrooms * 600000 +
             parking * 350000 +
             (2026 - yr_built) * (-8000) +
-            np.where(floors > 1, 500000, 0)
+            np.where(floors > 1, 500000 * (floors - 1), 0)
         )
         
         mults = np.array([
@@ -79,7 +92,7 @@ def generate_or_load_dataset(filepath="data/output.csv"):
             'grade': grade_choice,
             'yr_built': yr_built,
             'city': city_choice,
-            'zipcode': zipcode
+            'pincode': pincode
         })
         
         # Introduce a few missing values and duplicates for realistic assessment demonstration
@@ -111,7 +124,7 @@ def inspect_dataset(df):
     return summary
 
 if __name__ == "__main__":
-    data = generate_or_load_dataset()
+    data = generate_or_load_dataset(force_regenerate=True)
     info = inspect_dataset(data)
     print("--- DATASET INSPECTION SUMMARY ---")
     print(f"Rows: {info['num_rows']}, Columns: {info['num_cols']}")

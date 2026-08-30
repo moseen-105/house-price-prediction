@@ -411,17 +411,33 @@ with st.form(key="prediction_form"):
     with col1:
         st.markdown('<div class="section-title">📐 Dimensions & Structure</div>', unsafe_allow_html=True)
         bedrooms = st.number_input("🛏️ Bedrooms", min_value=1, max_value=10, value=3, step=1)
-        bathrooms = st.number_input("🚿 Bathrooms", min_value=1.0, max_value=8.0, value=2.0, step=0.5)
+        bathrooms = st.number_input("🚿 Bathrooms", min_value=1, max_value=8, value=2, step=1)
         parking = st.number_input("🚗 Parking / Garage Spaces", min_value=0, max_value=6, value=2, step=1)
         sqft_living = st.number_input("📐 Living Area (sq. ft)", min_value=300, max_value=10000, value=2000, step=50)
         sqft_lot = st.number_input("📐 Lot Area (sq. ft)", min_value=500, max_value=50000, value=6000, step=100)
-        floors = st.selectbox("🏠 Floors / Stories", options=[1.0, 1.5, 2.0, 2.5, 3.0], index=2)
+        floors = st.selectbox("🏠 Floors / Stories", options=[1, 2, 3, 4, 5], index=1)
 
     with col2:
         st.markdown('<div class="section-title">📍 Location & Construction Age</div>', unsafe_allow_html=True)
         city_options = cats.get('city', ['Mumbai', 'Bengaluru', 'Delhi NCR', 'Pune', 'Hyderabad', 'Chennai', 'Kolkata'])
         city = st.selectbox("📍 City", options=city_options, index=0)
-        zipcode = st.selectbox("📍 Zip Code", options=[400001, 560001, 110001, 411001, 500001, 600001, 700001], index=0)
+        
+        city_pin_defaults = {
+            'Mumbai': 400001,
+            'Bengaluru': 560001,
+            'Delhi NCR': 110001,
+            'Pune': 411001,
+            'Hyderabad': 500001,
+            'Chennai': 600001,
+            'Kolkata': 700001
+        }
+        all_pincodes = [400001, 560001, 110001, 411001, 500001, 600001, 700001]
+        pincode = st.selectbox(
+            "📍 PIN Code (City Area)",
+            options=all_pincodes,
+            format_func=lambda x: f"{x} ({next((k for k, v in city_pin_defaults.items() if v == x), 'City')})",
+            index=0
+        )
         yr_built = st.slider("🏗️ Year Built", min_value=1950, max_value=2024, value=1995)
 
     with col3:
@@ -441,14 +457,14 @@ if submit_button:
     total_rooms = bedrooms + bathrooms
     
     input_df = pd.DataFrame([{
-        'bedrooms': bedrooms,
-        'bathrooms': bathrooms,
-        'parking': parking,
-        'sqft_living': sqft_living,
-        'sqft_lot': sqft_lot,
-        'floors': floors,
-        'yr_built': yr_built,
-        'zipcode': zipcode,
+        'bedrooms': int(bedrooms),
+        'bathrooms': int(bathrooms),
+        'parking': int(parking),
+        'sqft_living': int(sqft_living),
+        'sqft_lot': int(sqft_lot),
+        'floors': int(floors),
+        'yr_built': int(yr_built),
+        'pincode': int(pincode),
         'house_age': house_age,
         'total_rooms': total_rooms,
         'waterfront': waterfront,
@@ -477,8 +493,9 @@ if submit_button:
                 <span class="metric-pill">🛏️ {bedrooms} Beds</span>
                 <span class="metric-pill">🚿 {bathrooms} Baths</span>
                 <span class="metric-pill">🚗 {parking} Parking</span>
+                <span class="metric-pill">🏠 {floors} Floors</span>
                 <span class="metric-pill">📐 {sqft_living:,} sqft</span>
-                <span class="metric-pill">📍 {city}</span>
+                <span class="metric-pill">📍 {city} ({pincode})</span>
                 <span class="metric-pill">🏗️ Built {yr_built}</span>
             </div>
         </div>

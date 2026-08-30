@@ -49,8 +49,8 @@ Build a supervised regression machine learning model that accurately predicts pr
 * **Size**: 1,460+ records × 13 initial attributes
 
 ### Features
-* **Demographics & Location**: `city` (Mumbai, Bengaluru, Delhi NCR, Pune, Hyderabad, Chennai, Kolkata), `zipcode`
-* **Dimensions & Structure**: `bedrooms`, `bathrooms`, `parking`, `sqft_living`, `sqft_lot`, `floors`
+* **Demographics & Location**: `city` (Mumbai, Bengaluru, Delhi NCR, Pune, Hyderabad, Chennai, Kolkata), `pincode`
+* **Dimensions & Structure**: `bedrooms`, `bathrooms`, `parking`, `sqft_living`, `sqft_lot`, `floors` (discrete integers)
 * **Quality & Age**: `condition` (Poor, Fair, Good, Very Good, Excellent), `grade` (Standard, Medium, High, Luxury), `waterfront` (Yes/No), `yr_built`
 * **Target Variable**: `price` (Market Valuation in INR ₹)
 

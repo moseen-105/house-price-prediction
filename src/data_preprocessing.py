@@ -19,10 +19,10 @@ import joblib
 
 from src.dataset_loader import generate_or_load_dataset
 
-# Column specifications
+# Column specifications (Standard Indian Pincode & integer metrics)
 NUMERICAL_COLS = [
     'bedrooms', 'bathrooms', 'parking', 'sqft_living', 'sqft_lot',
-    'floors', 'yr_built', 'zipcode', 'house_age', 'total_rooms'
+    'floors', 'yr_built', 'pincode', 'house_age', 'total_rooms'
 ]
 
 CATEGORICAL_COLS = [
@@ -37,11 +37,15 @@ def clean_and_engineer_features(df: pd.DataFrame) -> pd.DataFrame:
     """
     df_clean = df.copy()
     
+    # Backward compatibility: Rename zipcode to pincode if present
+    if 'zipcode' in df_clean.columns and 'pincode' not in df_clean.columns:
+        df_clean = df_clean.rename(columns={'zipcode': 'pincode'})
+    
     # 1. Drop duplicates
     df_clean = df_clean.drop_duplicates()
     
     # 2. Impute missing numerical columns with median
-    for col in ['sqft_lot', 'bathrooms', 'parking', 'sqft_living', 'floors', 'yr_built']:
+    for col in ['sqft_lot', 'bathrooms', 'parking', 'sqft_living', 'floors', 'yr_built', 'pincode']:
         if col in df_clean.columns and df_clean[col].isnull().sum() > 0:
             df_clean[col] = df_clean[col].fillna(df_clean[col].median())
             
@@ -60,12 +64,12 @@ def clean_and_engineer_features(df: pd.DataFrame) -> pd.DataFrame:
     
     return df_clean
 
-def prepare_data(filepath="data/output.csv", test_size=0.2, random_state=42):
+def prepare_data(filepath="data/output.csv", test_size=0.2, random_state=42, force_regenerate=False):
     """
     Loads dataset, cleans, engineers features, fits ColumnTransformer,
     and returns train/test splits along with the preprocessor pipeline.
     """
-    df_raw = generate_or_load_dataset(filepath)
+    df_raw = generate_or_load_dataset(filepath, force_regenerate=force_regenerate)
     df = clean_and_engineer_features(df_raw)
     
     X = df[NUMERICAL_COLS + CATEGORICAL_COLS]
@@ -98,10 +102,11 @@ def prepare_data(filepath="data/output.csv", test_size=0.2, random_state=42):
         'preprocessor': preprocessor,
         'unique_categories': unique_categories,
         'numerical_cols': NUMERICAL_COLS,
-        'categorical_cols': CATEGORICAL_COLS
+        'categorical_cols': CATEGORICAL_COLS,
+        'target_col': TARGET_COL
     }
     
-    # Ensure models directory exists and save pipeline
+    # Save preprocessor artifact to models/
     models_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'models')
     os.makedirs(models_dir, exist_ok=True)
     joblib.dump(pipeline_data, os.path.join(models_dir, 'preprocessing_pipeline.pkl'))
@@ -109,5 +114,9 @@ def prepare_data(filepath="data/output.csv", test_size=0.2, random_state=42):
     return df, X_train, X_test, y_train, y_test, preprocessor, pipeline_data
 
 if __name__ == '__main__':
-    df, X_train, X_test, y_train, y_test, preprocessor, pipeline_data = prepare_data()
-    print(f"Data Prepared Successfully. Training samples: {len(X_train)}, Testing samples: {len(X_test)}")
+    df, X_train, X_test, y_train, y_test, preprocessor, pipeline_data = prepare_data(force_regenerate=True)
+    print("--- DATA PREPROCESSING SUMMARY ---")
+    print(f"Cleaned DataFrame Shape: {df.shape}")
+    print(f"X_train Shape: {X_train.shape}, X_test Shape: {X_test.shape}")
+    print(f"Preprocessed Feature Count: {preprocessor.transform(X_train).shape[1]}")
+    print("Preprocessing Pipeline successfully saved to 'models/preprocessing_pipeline.pkl'.")
