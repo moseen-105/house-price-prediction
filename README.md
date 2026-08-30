@@ -173,14 +173,27 @@ house-price-prediction/
 
 ## 🌐 9. Deployment
 
-### Option A – Streamlit Community Cloud (Recommended)
-1. Push this repository to GitHub: `https://github.com/moseen-105/house-price-prediction`
-2. Go to **[share.streamlit.io](https://share.streamlit.io/)**
-3. Click **"New App"** $\rightarrow$ select your repository `moseen-105/house-price-prediction`
-4. Set Main file path: `app/main_app.py`
-5. Click **Deploy**!
+### Option A – Render.com (Cloud Web Service)
+1. Sign up / Log in to **[dashboard.render.com](https://dashboard.render.com/)**.
+2. Click **"New +"** $\rightarrow$ select **"Web Service"**.
+3. Connect your GitHub repository: `moseen-105/house-price-prediction`.
+4. Configure service settings:
+   * **Name**: `house-price-prediction`
+   * **Language**: `Python 3`
+   * **Branch**: `main`
+   * **Build Command**: `pip install -r requirements.txt`
+   * **Start Command**: `streamlit run app/main_app.py --server.port $PORT --server.address 0.0.0.0`
+5. Click **"Create Web Service"**! Render will automatically build the environment and host your app with a public `https://<app-name>.onrender.com` URL.
 
-### Option B – Local Run
+*(Note: A pre-configured `render.yaml` blueprint is included for 1-click automated deployment).*
+
+### Option B – Streamlit Community Cloud
+1. Go to **[share.streamlit.io](https://share.streamlit.io/)**
+2. Click **"New App"** $\rightarrow$ select your repository `moseen-105/house-price-prediction`
+3. Set Main file path: `app/main_app.py`
+4. Click **Deploy**!
+
+### Option C – Local Run
 ```bash
 python -m streamlit run app/main_app.py --server.port 8501
 ```
