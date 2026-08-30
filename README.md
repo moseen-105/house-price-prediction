@@ -1,54 +1,87 @@
-# Texvor Menszone — Premium Men's Fashion E-commerce
+# 🏠 House Price Prediction System (Supervised ML & Streamlit)
 
-This repository houses the full-stack, AI-powered e-commerce platform for **Texvor Menszone** — designed with a luxury, minimal, dark-themed editorial aesthetic.
+An end-to-end Machine Learning web application designed to predict residential real estate market valuations across major Indian metro cities (in INR ₹ Lakhs / Crores). Powered by **Scikit-Learn** preprocessing pipelines, regression models, and an interactive **Streamlit** dark-themed UI.
+
+---
+
+## 🌟 Features
+
+- **Multi-Model Regression Engine**:
+  - Linear Regression ($R^2 \approx 0.8623$)
+  - Random Forest Regressor ($R^2 \approx 0.8246$)
+  - Decision Tree Regressor ($R^2 \approx 0.6975$)
+  - Hyperparameter-Tuned Random Forest (`GridSearchCV` with 5-fold cross-validation)
+- **Leak-Free Data Pipeline**: Built with Scikit-Learn `ColumnTransformer`, `StandardScaler`, `OneHotEncoder`, and `SimpleImputer`.
+- **Instant Valuation Output**: Displays prices formatted in Indian Rupees (₹ Lakhs / ₹ Cr) with RMSE confidence bounds ($\pm \text{RMSE}$).
+- **Modern UI**: Dark glassmorphic styling, custom Google Fonts (`Outfit` & `Plus Jakarta Sans`), and mobile-responsive layout.
+
+---
+
+## 📁 Repository Structure
+
+```text
+├── app/
+│   └── main_app.py                   # Streamlit web application
+├── data/
+│   └── output.csv                    # 1,460+ housing records dataset
+├── models/
+│   ├── preprocessing_pipeline.pkl    # Fitted ColumnTransformer pipeline
+│   ├── baseline_models.pkl           # Baseline models dictionary
+│   └── best_model.pkl                # Hyperparameter-tuned model
+├── src/
+│   ├── dataset_loader.py             # Dataset generation & loading
+│   ├── data_preprocessing.py         # Cleaning, imputation, feature engineering
+│   ├── train_models.py               # Baseline models training & metrics
+│   ├── model_improvement.py          # GridSearchCV tuning
+│   ├── evaluate_models.py            # Evaluation visualization functions
+│   └── eda.py                        # Exploratory Data Analysis
+├── requirements.txt                  # Python dependencies
+└── .vscode/settings.json             # Python interpreter settings
+```
 
 ---
 
 ## 🚀 Quick Start Guide
 
-### 1. Database & Server Setup (Backend)
-Navigate to the `/backend` folder:
+### 1. Clone the Repository
 ```bash
-cd backend
-npm install
-```
-Configure environment variables in `backend/.env` (see `backend/.env.example`).
-To seed the database with initial products, categories, coupons, and mock accounts:
-```bash
-npm run seed
-```
-To run the server locally on port `5000`:
-```bash
-npm start
-# or watch mode
-npm run dev
+git clone https://github.com/moseen-105/house-price-prediction.git
+cd house-price-prediction
 ```
 
-### 2. Shop Client Setup (Frontend)
-Navigate to the `/frontend` folder:
+### 2. Install Dependencies
 ```bash
-cd frontend
-npm install
-npm run dev
+pip install -r requirements.txt
 ```
-Client will launch on `http://localhost:3000`. All api requests are proxied directly to `http://localhost:5000` via `vite.config.js`.
+
+### 3. Run the Streamlit Application
+```bash
+python -m streamlit run app/main_app.py
+```
+
+Open your browser at **[http://localhost:8501](http://localhost:8501)**.
 
 ---
 
-## 🔑 Seeder Credentials
-The database seeder creates two pre-configured accounts:
+## 🛠️ Retrain Models (Optional)
 
-### 🤵 Admin Credentials (full dashboard insights, order milestones adjustments, creation tools)
-*   **Email**: `admin@texvor.com`
-*   **Password**: `adminpassword123`
+To retrain the models or rerun hyperparameter optimization:
 
-### 🛍️ Client / Customer Credentials (cart, checkout flows, order trackers, wishlist)
-*   **Email**: `customer@texvor.com`
-*   **Password**: `customerpassword123`
+```bash
+# Train baseline models (Linear Regression, Decision Tree, Random Forest)
+python src/train_models.py
+
+# Run GridSearchCV hyperparameter tuning
+python src/model_improvement.py
+```
 
 ---
 
-## 🎨 Technology Selection
-*   **Frontend**: React (Vite), React Router v6, Axios, Vanilla CSS Variables.
-*   **Backend**: Node.js/Express, MongoDB (Mongoose), JWT, Bcrypt.
-*   **Aesthetics**: Minimal luxury dark layout, glassmorphism headers, interactive NLP smart search parser, active visual tracking timeline progress bars, SVG revenue forecasts curves.
+## 📊 Technologies Used
+
+- **Python 3.12**
+- **Streamlit** (Web Interface)
+- **Scikit-Learn** (ML Pipeline & Modeling)
+- **Pandas & NumPy** (Data Processing)
+- **Plotly & Seaborn** (Data Visualization)
+- **Joblib** (Model Serialization)
