@@ -24,3 +24,13 @@ pnpm-debug.log*
 # ignore OS metadata
 .DS_Store
 Thumbs.db
+
+# ignore python caches
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# ignore Java compiled files
+*.class

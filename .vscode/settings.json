@@ -1,0 +1,13 @@
+{
+  "python.defaultInterpreterPath": "C:\\Program Files\\Python312\\python.exe",
+  "python.analysis.extraPaths": [
+    "${workspaceFolder}",
+    "${workspaceFolder}/src",
+    "C:\\Users\\mohmd\\AppData\\Roaming\\Python\\Python312\\site-packages"
+  ],
+  "python.autoComplete.extraPaths": [
+    "${workspaceFolder}",
+    "${workspaceFolder}/src",
+    "C:\\Users\\mohmd\\AppData\\Roaming\\Python\\Python312\\site-packages"
+  ]
+}
