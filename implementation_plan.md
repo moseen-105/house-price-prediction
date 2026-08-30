@@ -1,103 +1,108 @@
-# Implementation Plan: Texvor Menszone AI-Powered Men's Fashion E-commerce
+# Implementation Plan: House Price Prediction System (ML + Streamlit App)
 
-This document outlines the architecture, database schema, design system, API specs, and roadmap for building **Texvor Menszone**—a premium, luxury, minimal, and mobile-first e-commerce platform.
+An end-to-end Machine Learning web application and assessment system to predict residential property market valuations (in Indian Rupees ₹) across major metro cities based on structural, geographic, and construction features.
 
 ---
 
-## 1. Directory Structure
-
-We will organizing the project into two main sub-directories: `frontend` and `backend`.
+## 1. Project Directory Structure
 
 ```text
-Texvor-Menszone/
-├── backend/
-│   ├── src/
-│   │   ├── config/          # Database and service connections (db.js, cloudinary.js)
-│   │   ├── controllers/     # Controller logic (auth, product, orders, cart, etc.)
-│   │   ├── middleware/      # Auth, admin, error handlers, rate-limiters
-│   │   ├── models/          # Mongoose schemas (User, Product, Order, Chat, etc.)
-│   │   ├── routes/          # Express API endpoints
-│   │   ├── services/        # AI engine, notifications (email/sms), payments
-│   │   ├── utils/           # Helper functions, validations
-│   │   └── app.js           # Server initialization
-│   ├── .env.example
-│   ├── package.json
-│   └── README.md
+house-price-prediction/
 │
-├── frontend/
-│   ├── public/
-│   ├── src/
-│   │   ├── assets/          # Icons, fallback images, brand vectors
-│   │   ├── components/      # Reusable UI elements (ProductCard, Navbar, Footer, Chatbot)
-│   │   ├── context/         # AuthContext, CartContext, ThemeContext, AIContext
-│   │   ├── hooks/           # Custom React hooks (useAuth, useLocalStorage)
-│   │   ├── pages/           # High-fidelity Customer & Admin pages
-│   │   ├── services/        # API calling modules (api.js, authService.js, productService.js)
-│   │   ├── utils/           # Formatters, helper functions
-│   │   ├── index.css        # Premium style tokens (dark/light variables, base resets)
-│   │   ├── App.jsx          # Routing configuration
-│   │   └── main.jsx
-│   ├── vite.config.js
-│   ├── package.json
-│   └── README.md
+├── data/
+│   └── output.csv                       # Housing dataset (1,460+ rows × 13 features)
+│
+├── models/
+│   ├── baseline_models.pkl              # Serialized baseline models (Linear Reg, Decision Tree, Random Forest)
+│   ├── best_model.pkl                   # Tuned Random Forest (GridSearchCV)
+│   └── preprocessing_pipeline.pkl       # ColumnTransformer (StandardScaler + OneHotEncoder)
+│
+├── src/
+│   ├── __init__.py
+│   ├── dataset_loader.py                # Kaggle-standard dataset loader & synthesizer
+│   ├── data_preprocessing.py            # Cleaning, imputation, feature engineering & scaling
+│   ├── eda.py                           # EDA visualizations, correlation heatmaps, boxplots
+│   ├── train_models.py                  # Baseline models training & metrics evaluation
+│   ├── evaluate_models.py               # Comparative metrics calculations & Plotly charts
+│   └── model_improvement.py             # Hyperparameter tuning with GridSearchCV (5-fold CV)
+│
+├── app/
+│   └── main_app.py                      # Interactive Streamlit Web Application
+│
+├── notebooks/
+│   └── README.md                        # Jupyter notebook guidance for presentation
+│
+├── requirements.txt                     # Python dependencies
+└── README.md                            # Complete 100-Mark College Project Evaluation Report
 ```
 
 ---
 
-## 2. Technology & Config Strategy
+## 2. Dataset & Features Specification
 
-### The Premium Design System (`frontend/src/index.css`)
-- **Theme**: Dark and Light support (managed via HTML `data-theme` attribute).
-- **Core CSS Properties**:
-  - Gold: `#D4AF37` / `#C5A030`
-  - Black (Primary Dark): `#0A0A0A`
-  - Charcoal (Secondary Dark): `#1A1A1A`
-  - Dark Bronze / Warm Gray: `#2D2D2D`
-  - Pure White: `#FFFFFF`
-  - Light Gray: `#F4F4F4`
-  - Luxury Accents: Blur filters (glassmorphism), heavy shadow-glow, and high contrast typography (Playfair Display for headings, Inter/Montserrat for body text).
+* **Dataset Path**: `data/output.csv`
+* **Size**: 1,460+ property records
+* **Target Variable ($Y$)**: `price` (Valuation in INR ₹)
 
----
+### Input Features ($X$):
 
-## 3. Database Collections (MongoDB Atlas)
-
-- **Users**: Admin, Customer roles + Auth credentials + Address book list.
-- **Products**: Text search indexing, description, category, size (S/M/L/XL/XXL), color, price, sale price, stock count, images, ratings.
-- **Categories**: Name, description, image.
-- **Orders**: Customer ID, items details, payment method, payment status, delivery status (ordered, shipped, out_for_delivery, delivered, cancelled), tracking history, invoice details.
-- **Cart & Wishlist**: Fast reference schemas.
-- **Reviews**: Ratings (1-5), comments, images, date, verification status.
-- **Coupons**: Code, discount percentage, min bill, max limit, expiration, active.
-- **Notifications**: Alerts for admin (inventory/orders) and customers (shipped/offers).
-- **Chats**: Conversational store for user AI interactions and customer support.
+| Category | Features | Description |
+| :--- | :--- | :--- |
+| **Dimensions & Structure** | `bedrooms`, `bathrooms`, `parking`, `sqft_living`, `sqft_lot`, `floors` | Structural size, living area, and capacity |
+| **Location & Demographics** | `city`, `zipcode` | Major Indian metro cities (Mumbai, Bengaluru, Delhi NCR, Pune, Hyderabad, Chennai, Kolkata) |
+| **Quality & Age** | `condition`, `grade`, `waterfront`, `yr_built` | Construction standard, finish quality, scenic view, and age |
+| **Engineered Features** | `house_age`, `total_rooms` | `house_age = 2026 - yr_built`, `total_rooms = bedrooms + bathrooms` |
 
 ---
 
-## 4. AI Feature Implementation Details
+## 3. Data Preprocessing Pipeline
 
-1. **AI Chatbot & Support**:
-   - Location: Interactive bottom-right widget.
-   - Mechanism: A server-side controller that parses input. If `GEMINI_API_KEY` is present, queries Google Gemini with instructions on Texvor brand details, stock, sizing. Otherwise, falls back to a highly robust keyword NLP state engine mapping FAQs, sizing recommendations, and order queries.
-2. **AI Product Recommendations**:
-   - Compares user's browsing history categories/tags, wishlist items, and past purchases against the database to suggest similar high-score garments.
-3. **AI Smart Search**:
-   - Parses natural query semantics like "black hoodie under 1500" into database queries: `{ color: 'Black', category: 'Hoodies', price: { $lte: 1500 } }`.
-4. **AI Analytics (Admin Dashboard)**:
-   - Provides analytics models: best-sellers forecasting, inventory run-out dates based on order frequency, and revenue projections using simple chronological regression.
+1. **Deduplication**: Drops duplicate property rows.
+2. **Missing Value Imputation**: Median imputation for numerical fields; Mode imputation for categorical fields.
+3. **Feature Engineering**: Calculates property age (`house_age`) and total functional rooms (`total_rooms`).
+4. **Scikit-Learn ColumnTransformer**:
+   - `StandardScaler`: Applied to all 10 continuous numerical features.
+   - `OneHotEncoder(drop='first')`: Applied to categorical features (`city`, `condition`, `grade`, `waterfront`).
+5. **Train/Test Split**: 80% Training ($N \approx 1,168$) / 20% Testing ($N \approx 292$).
 
 ---
 
-## 5. Development Phases Checklist
+## 4. Machine Learning Models & Evaluation
 
-- [x] **Phase 1: Project Setup & Core Server** (Express setup, DB connection, config, models, middleware, auth routes, environment configuration)
-- [x] **Phase 2: Database Seed & Backend API** (Products, Cart, Order, Review, Coupon, and AI processing APIs)
-- [x] **Phase 3: Frontend Scaffold & Design System** (Vite initialization, index.css, routing, global context setup)
-- [x] **Phase 4: Customer Pages (Phase 1)** (Navbar, Footer, Home, Products, Product Details, Search, Login, Register)
-- [x] **Phase 5: User Workflows** (Cart, Wishlist, Address management, Checkout processes, Razorpay/Stripe mocks, Order Success)
-- [x] **Phase 6: Customer Pages (Phase 2) & Chatbot** (Order History, Online Tracking, Return/Cancel request, chatbot widget, About/Contact/Policies pages)
-- [x] **Phase 7: Admin Dashboard Workspace** (Admin login, core analytics dashboard, product editor, inventory monitor, AI alerts, order manager)
-- [x] **Phase 8: Polish, Test, & Deployment Guide** (SEO details, JWT handling, error boundaries, styling refinement, guide compilation)
+We evaluate multiple regression algorithms:
 
-All phases verified, successfully built, and ready for launch!
+1. **Linear Regression** (Baseline parametric model)
+2. **Decision Tree Regressor** (Non-linear decision tree)
+3. **Random Forest Regressor** (Ensemble bagging regressor)
+4. **Tuned Random Forest Regressor** (Hyperparameter optimized via `GridSearchCV` with 5-fold cross-validation)
 
-Let's begin by executing Phase 1 and erecting the repository scaffold.
+### Evaluation Metrics:
+* **$R^2$ Score**: Target $R^2 \ge 0.85$
+* **Root Mean Squared Error (RMSE)**: Quantifies monetary prediction variance in INR (₹)
+* **Mean Absolute Error (MAE)**: Measures average absolute prediction error in INR (₹)
+
+---
+
+## 5. Web Application Interface (`app/main_app.py`)
+
+Built with **Streamlit** featuring custom high-contrast dark UI styling:
+- **Interactive Form**: Sliders and numeric inputs for dimensions, location, and quality.
+- **Model Switcher**: Dynamic sidebar selectbox allowing switching between all trained baseline and tuned models.
+- **Live Valuation Card**: Displays estimated property market value formatted in **₹ Lakhs** and **₹ Crores**.
+- **Confidence Interval**: Displays valuation range (Estimated Price $\pm \text{RMSE}$).
+- **Instant Inference**: Runs the serialized Scikit-Learn `ColumnTransformer` and model pipeline in real time.
+
+---
+
+## 6. Project Evaluation Structure (100 Marks)
+
+1. **Problem Identification** (10 marks) — Business context, real estate valuation challenges, objectives.
+2. **Dataset & Preprocessing** (15 marks) — Kaggle dataset cleaning, imputation, encoding, pipeline.
+3. **EDA & Visualization** (10 marks) — Correlation heatmap, city boxplots, price distribution.
+4. **ML Algorithm Implementation** (20 marks) — Linear Regression, Decision Tree, Random Forest.
+5. **Model Evaluation** (10 marks) — MAE, MSE, RMSE, R² Score comparisons.
+6. **Model Improvement** (10 marks) — `GridSearchCV` hyperparameter optimization.
+7. **Application / UI** (10 marks) — Interactive Streamlit web application.
+8. **GitHub Repository** (5 marks) — Clean architecture, documentation, and dependencies.
+9. **Deployment & Instructions** (5 marks) — Local run and setup commands.
+10. **Presentation & Viva** (5 marks) — Architecture explanation & viva defense.

@@ -9,6 +9,10 @@ backend/.env
 frontend/.env
 .env.local
 .env.*.local
+.venv/
+venv/
+env/
+.vscode/
 
 # ignore build outputs
 dist/
